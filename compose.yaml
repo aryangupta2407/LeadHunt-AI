@@ -1,0 +1,34 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in .env}
+    volumes:
+      - sql_data:/var/opt/mssql
+    restart: unless-stopped
+  api:
+    build: ./backend
+    environment:
+      ConnectionStrings__LeadDb: 'Server=sql,1433;Database=LeadHunt;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;Encrypt=True;Connect Timeout=5'
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      Search__ApiKey: ${SEARCH_API_KEY:-}
+      Search__AllowStorage: ${SEARCH_ALLOW_STORAGE:-false}
+      AI__ApiKey: ${OPENAI_API_KEY:-}
+      AI__Model: ${OPENAI_MODEL:-}
+      AI__AutoAnalyzeLimit: ${AI_AUTO_ANALYZE_LIMIT:-0}
+      AI__AllowSearchAnalysis: ${AI_ALLOW_SEARCH_ANALYSIS:-false}
+      ASPNETCORE_ENVIRONMENT: Production
+    depends_on:
+      - sql
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:8088:80'
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  sql_data:

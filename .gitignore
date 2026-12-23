@@ -1,0 +1,15 @@
+.env
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/appsettings.Local.json
+*.user
+
+.env.*
+!.env.example
+**/session-cookie.txt
+**/*.bak
+**/*.mdf
+**/*.ldf
+**/exports/
